@@ -46,7 +46,7 @@ docker build \
 # 下載了什麼？到哪裡？
 
 
-# --tier 給不同的值，下載的東西會有什麼差異？分別下載哪些 hugging face 的模型檔，到哪裡？
+# --tier 給不同的值，下載的東西會有什麼差異？分別下載哪些 hugging face 的模型檔
 
 | 下載參數            | --small-backend | --vlm-engine | 會下載的 Hugging Face repository                                            |
 | --------------- | --------------- | ------------ | ----------------------------------------------------------------------- |
@@ -97,4 +97,57 @@ MinerU2.5-Pro-2605-1.2B/
 ├── tokenizer.json
 ├── tokenizer_config.json
 └── vocab.json
+```
+
+# 這個指令會把模型檔放到這個 docker image os file system 的哪裡？ 哪個路徑底下
+
+
+```
+/root/.mineru/models/
+│
+├── MinerU-4_models_torch/              # 小模型：pipeline 使用
+│   ├── Layout/
+│   ├── MFR/
+│   ├── OCR/
+│   └── Table/
+│
+└── MinerU2.5-Pro-2605-1.2B/            # VLM：vLLM 使用
+    ├── model.safetensors
+    ├── config.json
+    ├── tokenizer.json
+    └── ...
+
+```
+
+
+
+```bash
+docker run --rm \
+  --entrypoint mineru-kit \
+  mineru:4 \
+  models show \
+    --small-backend torch \
+    --vlm-engine vllm
+Config: /root/.mineru/config.yaml
+Config exists: false
+MINERU_MODEL_SOURCE=(unset)
+model.base_dir: /root/.mineru/models
+model.base_dir.source: default
+model.source: auto
+model.source.source: default
+model.small_backend: torch
+model.small_backend.source: env
+model.vlm.engine: vllm
+model.vlm.engine.source: env
+Effective small backend: torch
+Effective VLM engine: vllm
+Repos:
+  MinerU-4_models_torch: ready (/root/.mineru/models/MinerU-4_models_torch)
+  MinerU-4_models_onnx: missing (/root/.mineru/models/MinerU-4_models_onnx)
+  MinerU2.5-Pro-2605-1.2B: ready (/root/.mineru/models/MinerU2.5-Pro-2605-1.2B)
+  MinerU2.5-Pro-2605-1.2B-GGUF: missing 
+(/root/.mineru/models/MinerU2.5-Pro-2605-1.2B-GGUF)
+Model tiers:
+  basic: MinerU-4_models_torch
+  standard: MinerU-4_models_torch, MinerU2.5-Pro-2605-1.2B
 ```
